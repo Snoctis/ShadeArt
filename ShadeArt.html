@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mustafa's Gallery</title>
+<meta name="description" content="Mustafa's Gallery — Character & Fantasy Art Portfolio. Open for commissions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0a0a0b;
+    --bg-soft: #101012;
+    --panel: rgba(18,18,20,0.62);
+    --ink: #ece8e0;
+    --ink-dim: #96928a;
+    --ink-faint: #5f5c56;
+    --brass: #b08d57;
+    --brass-bright: #d9b783;
+    --brass-glow: rgba(176,141,87,0.28);
+    --line: rgba(176,141,87,0.16);
+    --line-soft: rgba(236,232,224,0.08);
+    --radius: 3px;
+    --ease: cubic-bezier(.22,.61,.36,1);
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  img{max-width:100%;display:block;}
+  a{color:inherit;text-decoration:none;}
+  button{font-family:inherit;}
+
+  ::selection{background:var(--brass-glow); color:var(--ink);}
+
+  ::-webkit-scrollbar{width:9px;}
+  ::-webkit-scrollbar-track{background:var(--bg);}
+  ::-webkit-scrollbar-thumb{background:#2a2823; border-radius:8px;}
+  ::-webkit-scrollbar-thumb:hover{background:var(--brass);}
+
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:.72rem;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    color:var(--brass-bright);
+  }
+
+  .grain{
+    position:fixed; inset:0; z-index:60; pointer-events:none;
+    opacity:.035; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .cursor-glow{
+    position:fixed; width:560px; height:560px; border-radius:50%;
+    background:radial-gradient(circle, var(--brass-glow), transparent 70%);
+    filter:blur(50px);
+    pointer-events:none; z-index:1; opacity:0;
+    transition:opacity .4s ease;
+    transform:translate(-50%,-50%);
+  }
+
+  .floating-nav{
+    position:fixed; top:22px; left:50%; transform:translateX(-50%);
+    z-index:50; display:flex; align-items:center; gap:36px;
+    padding:14px 26px;
+    background:var(--panel);
+    backdrop-filter:blur(18px) saturate(140%);
+    -webkit-backdrop-filter:blur(18px) saturate(140%);
+    border:1px solid var(--line);
+    border-radius:999px;
+    box-shadow:0 10px 40px rgba(0,0,0,.35);
+  }
+  .nav-mark{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-size:1.05rem;
+    letter-spacing:.06em;
+    white-space:nowrap;
+  }
+  .nav-links{display:flex; gap:28px; list-style:none; margin:0; padding:0;}
+  .nav-links a{
+    font-size:.82rem; letter-spacing:.03em; color:var(--ink-dim);
+    transition:color .3s var(--ease);
+    position:relative;
+  }
+  .nav-links a::after{
+    content:''; position:absolute; left:0; right:0; bottom:-5px; height:1px;
+    background:var(--brass); transform:scaleX(0); transform-origin:right;
+    transition:transform .35s var(--ease);
+  }
+  .nav-links a:hover{color:var(--ink);}
+  .nav-links a:hover::after{transform:scaleX(1); transform-origin:left;}
+  .nav-cta{
+    font-size:.78rem; letter-spacing:.05em; padding:9px 18px;
+    border:1px solid var(--brass); border-radius:999px; color:var(--brass-bright);
+    transition:background .3s var(--ease), color .3s var(--ease);
+    white-space:nowrap;
+  }
+  .nav-cta:hover{background:var(--brass); color:#0a0a0b;}
+
+  @media (max-width:760px){
+    .nav-links{display:none;}
+    .floating-nav{gap:18px; padding:12px 18px;}
+  }
+
+  .hero{
+    position:relative; min-height:100vh; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; text-align:center;
+    padding:140px 24px 80px; overflow:hidden;
+  }
+  .blob{
+    position:absolute; border-radius:50%; filter:blur(90px); z-index:0;
+    opacity:.55; animation:drift 26s ease-in-out infinite alternate;
+  }
+  .blob-a{width:520px; height:520px; background:radial-gradient(circle, rgba(176,141,87,.28), transparent 70%); top:-140px; left:-120px;}
+  .blob-b{width:460px; height:460px; background:radial-gradient(circle, rgba(120,100,70,.22), transparent 70%); bottom:-160px; right:-100px; animation-delay:-8s;}
+  @keyframes drift{
+    from{transform:translate(0,0) scale(1);}
+    to{transform:translate(40px,-30px) scale(1.08);}
+  }
+
+  .hero-inner{position:relative; z-index:2; max-width:780px;}
+  .status-badge{
+    display:inline-flex; align-items:center; gap:9px;
+    font-family:'IBM Plex Mono', monospace; font-size:.72rem; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--brass-bright);
+    padding:8px 16px; border:1px solid var(--line); border-radius:999px;
+    margin-bottom:26px;
+  }
+  .status-badge .dot{
+    width:7px; height:7px; border-radius:50%; background:#7cd67c;
+    box-shadow:0 0 0 0 rgba(124,214,124,.6);
+    animation:pulseDot 2s ease-in-out infinite;
+  }
+  @keyframes pulseDot{
+    0%{box-shadow:0 0 0 0 rgba(124,214,124,.55);}
+    70%{box-shadow:0 0 0 8px rgba(124,214,124,0);}
+    100%{box-shadow:0 0 0 0 rgba(124,214,124,0);}
+  }
+  .hero h1{
+    font-family:'Fraunces', serif;
+    font-weight:400;
+    font-size:clamp(2.6rem, 6.4vw, 5.4rem);
+    line-height:1.05;
+    letter-spacing:-.01em;
+    margin:0 0 22px;
+  }
+  .hero h1 em{font-style:italic; font-weight:400; color:var(--brass-bright);}
+  .hero p{
+    color:var(--ink-dim); font-size:1.05rem; line-height:1.7;
+    max-width:520px; margin:0 auto;
+  }
+  .hero-ctas{display:flex; gap:14px; justify-content:center; margin-top:34px; flex-wrap:wrap;}
+  .btn-primary, .btn-secondary{
+    font-size:.85rem; letter-spacing:.03em; padding:13px 26px; border-radius:999px;
+    transition:background .3s var(--ease), color .3s var(--ease), border-color .3s var(--ease), transform .3s var(--ease);
+  }
+  .btn-primary{background:var(--brass); color:#0a0a0b; border:1px solid var(--brass);}
+  .btn-primary:hover{background:var(--brass-bright); border-color:var(--brass-bright); transform:translateY(-2px);}
+  .btn-secondary{border:1px solid var(--line-soft); color:var(--ink-dim);}
+  .btn-secondary:hover{border-color:var(--brass); color:var(--ink); transform:translateY(-2px);}
+  .scroll-cue{
+    position:absolute; bottom:38px; left:50%; transform:translateX(-50%);
+    display:flex; flex-direction:column; align-items:center; gap:10px;
+    z-index:2; color:var(--ink-faint);
+  }
+  .scroll-cue span{
+    font-family:'IBM Plex Mono', monospace; font-size:.66rem;
+    letter-spacing:.2em; text-transform:uppercase;
+  }
+  .scroll-cue .line{width:1px; height:34px; background:linear-gradient(var(--brass), transparent); animation:pulse 2.2s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{opacity:.3;} 50%{opacity:1;}}
+
+  .section-head{
+    max-width:1240px; margin:0 auto; padding:0 40px 44px;
+    display:flex; justify-content:space-between; align-items:flex-end; gap:24px; flex-wrap:wrap;
+  }
+  .section-head h2{
+    font-family:'Fraunces', serif; font-weight:400; font-size:clamp(1.7rem,3vw,2.4rem);
+    margin:10px 0 0;
+  }
+  .section-head .hint{
+    font-family:'IBM Plex Mono', monospace; font-size:.72rem; color:var(--ink-faint);
+    letter-spacing:.05em; padding-bottom:6px;
+  }
+  .reveal{opacity:0; transform:translateY(18px); transition:opacity .8s var(--ease), transform .8s var(--ease);}
+  .reveal.visible{opacity:1; transform:translateY(0);}
+
+  .collection{padding:60px 0 40px;}
+  .gallery-wall{
+    display:flex; gap:22px;
+    max-width:1400px; margin:0 auto; padding:0 40px;
+    height:82vh; overflow:hidden; position:relative;
+    -webkit-mask-image:linear-gradient(to bottom, transparent, black 10%, black 90%, transparent);
+    mask-image:linear-gradient(to bottom, transparent, black 10%, black 90%, transparent);
+  }
+  .gallery-column{
+    flex:1; display:flex; flex-direction:column; gap:22px; min-width:0;
+    animation:scrollUp var(--dur,60s) linear infinite;
+  }
+  .gallery-column.reverse{animation-name:scrollDown;}
+  .gallery-column:hover{animation-play-state:paused;}
+  @keyframes scrollUp{from{transform:translateY(0);} to{transform:translateY(-50%);}}
+  @keyframes scrollDown{from{transform:translateY(-50%);} to{transform:translateY(0);}}
+
+  .col-3{display:flex;}
+  .col-4{display:flex;}
+  @media (max-width:1100px){ .col-4{display:none;} }
+  @media (max-width:760px){ .col-3{display:none;} .gallery-wall{gap:14px; padding:0 20px;} .gallery-column{gap:14px;} }
+
+  .tile{
+    position:relative; width:100%; aspect-ratio:1/1;
+    border-radius:var(--radius); overflow:hidden; cursor:pointer;
+    border:1px solid var(--line-soft);
+    transition:box-shadow .5s var(--ease), border-color .5s var(--ease);
+    flex-shrink:0;
+  }
+  .tile img{
+    width:100%; height:100%; object-fit:cover;
+    transition:transform .8s var(--ease), filter .6s var(--ease);
+  }
+  .tile:hover{box-shadow:0 0 46px var(--brass-glow); border-color:var(--brass);}
+  .tile:hover img{transform:scale(1.07); filter:brightness(.55);}
+
+  .tile-fallback{
+    display:none; position:absolute; inset:0; align-items:center; justify-content:center;
+    padding:18px; text-align:center;
+  }
+  .tile.is-fallback img{display:none;}
+  .tile.is-fallback .tile-fallback{display:flex;}
+  .fallback-label{
+    font-family:'Fraunces', serif; font-style:italic; font-size:.95rem; color:var(--ink-dim);
+  }
+
+  .tile-plaque{
+    position:absolute; left:0; right:0; bottom:0; padding:14px 16px 12px;
+    background:linear-gradient(to top, rgba(8,8,9,.94), transparent);
+    border-top:1px solid var(--line);
+    display:flex; flex-direction:column; gap:3px;
+    transform:translateY(100%);
+    transition:transform .5s var(--ease);
+  }
+  .tile:hover .tile-plaque{transform:translateY(0);}
+  .plaque-num{font-family:'IBM Plex Mono', monospace; font-size:.66rem; letter-spacing:.1em; color:var(--brass-bright);}
+  .plaque-title{font-family:'Fraunces', serif; font-size:.92rem; color:var(--ink);}
+
+  @media (prefers-reduced-motion:reduce){
+    .gallery-column{animation:none;}
+    .blob{animation:none;}
+    .tile img{transition:none;}
+  }
+
+  .info-grid{
+    max-width:1240px; margin:120px auto 0; padding:0 40px 120px;
+    display:grid; grid-template-columns:1fr 1fr; gap:60px;
+    border-top:1px solid var(--line-soft); padding-top:70px;
+  }
+  .info-block h3{font-family:'Fraunces', serif; font-weight:400; font-size:1.5rem; margin:8px 0 16px;}
+  .info-block p{color:var(--ink-dim); line-height:1.75; font-size:.95rem; max-width:440px;}
+  .info-block .detail{
+    margin-top:22px; font-family:'IBM Plex Mono', monospace; font-size:.78rem; color:var(--ink-faint); line-height:2;
+  }
+  .info-block .detail a{color:var(--brass-bright); border-bottom:1px solid var(--line);}
+  @media (max-width:760px){ .info-grid{grid-template-columns:1fr; gap:44px;} }
+
+  .commission-list{list-style:none; margin:26px 0 0; padding:0; display:flex; flex-direction:column; gap:0;}
+  .commission-list li{
+    display:flex; justify-content:space-between; align-items:baseline; gap:16px;
+    padding:14px 0; border-top:1px solid var(--line-soft);
+  }
+  .commission-list li:last-child{border-bottom:1px solid var(--line-soft);}
+  .commission-list span{font-family:'Fraunces', serif; font-size:1rem; color:var(--ink);}
+  .commission-list small{font-family:'IBM Plex Mono', monospace; font-size:.7rem; color:var(--ink-faint); letter-spacing:.02em; text-align:right;}
+
+  .contact-cards{display:flex; flex-direction:column; gap:12px; margin-top:26px; max-width:400px;}
+  .contact-card{
+    display:flex; align-items:center; gap:14px; width:100%;
+    padding:14px 16px; border:1px solid var(--line-soft); border-radius:8px;
+    background:transparent; color:var(--ink); cursor:pointer; text-align:left;
+    transition:border-color .3s var(--ease), background .3s var(--ease);
+  }
+  .contact-card:hover{border-color:var(--brass); background:rgba(176,141,87,0.06);}
+  .contact-icon{
+    display:flex; align-items:center; justify-content:center;
+    width:36px; height:36px; border-radius:50%; flex-shrink:0;
+    background:rgba(176,141,87,0.12); color:var(--brass-bright);
+  }
+  .contact-text{display:flex; flex-direction:column; gap:2px;}
+  .contact-label{font-family:'IBM Plex Mono', monospace; font-size:.66rem; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-faint);}
+  .contact-handle{font-family:'Fraunces', serif; font-size:1rem;}
+  .copy-hint{
+    margin-left:auto; font-family:'IBM Plex Mono', monospace; font-size:.68rem; color:var(--ink-faint);
+    letter-spacing:.05em; text-transform:uppercase; flex-shrink:0;
+  }
+  .contact-card.copied .copy-hint{color:var(--brass-bright);}
+
+  footer{
+    border-top:1px solid var(--line-soft); padding:30px 40px;
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;
+    font-family:'IBM Plex Mono', monospace; font-size:.72rem; color:var(--ink-faint);
+    letter-spacing:.03em;
+  }
+
+  .lightbox{
+    position:fixed; inset:0; z-index:100; display:flex; align-items:center; justify-content:center;
+    background:rgba(6,6,7,.92); backdrop-filter:blur(14px);
+    opacity:0; visibility:hidden; transition:opacity .4s var(--ease);
+    padding:40px;
+  }
+  .lightbox.open{opacity:1; visibility:visible;}
+  .lightbox-frame{
+    position:relative; max-width:min(920px,90vw); max-height:82vh;
+    display:flex; flex-direction:column; align-items:center; gap:0;
+  }
+  .lightbox-frame img{
+    max-width:100%; max-height:70vh; object-fit:contain;
+    border:1px solid var(--line); box-shadow:0 30px 90px rgba(0,0,0,.6);
+  }
+  .lightbox-fallback{
+    display:none; width:min(600px,80vw); aspect-ratio:1/1; align-items:center; justify-content:center;
+    border:1px solid var(--line); font-family:'Fraunces', serif; font-style:italic; color:var(--ink-dim);
+  }
+  .lightbox-caption{
+    margin-top:20px; text-align:center; display:flex; flex-direction:column; gap:6px;
+  }
+  .lightbox-close, .lightbox-nav{
+    position:absolute; background:transparent; border:1px solid var(--line); color:var(--ink);
+    border-radius:50%; width:44px; height:44px; cursor:pointer; font-size:1.1rem;
+    display:flex; align-items:center; justify-content:center;
+    transition:border-color .3s var(--ease), color .3s var(--ease);
+  }
+  .lightbox-close:hover, .lightbox-nav:hover{border-color:var(--brass); color:var(--brass-bright);}
+  .lightbox-close{top:-56px; right:0;}
+  .lightbox-nav.prev{left:-64px; top:50%; transform:translateY(-50%);}
+  .lightbox-nav.next{right:-64px; top:50%; transform:translateY(-50%);}
+  @media (max-width:760px){
+    .lightbox-nav.prev{left:6px;}
+    .lightbox-nav.next{right:6px;}
+    .lightbox-close{top:6px; right:6px;}
+  }
+</style>
+</head>
+<body>
+
+  <div class="grain"></div>
+  <div class="cursor-glow" id="cursorGlow"></div>
+
+  <nav class="floating-nav">
+    <span class="nav-mark">Mustafa's Gallery</span>
+    <ul class="nav-links">
+      <li><a href="#portfolio">Portfolio</a></li>
+      <li><a href="#commissions">Commissions</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <a href="#contact" class="nav-cta">Commission me</a>
+  </nav>
+
+  <header class="hero">
+    <div class="blob blob-a"></div>
+    <div class="blob blob-b"></div>
+    <div class="hero-inner">
+      <span class="status-badge"><span class="dot"></span>Open for commissions</span>
+      <h1>Mustafa's Gallery<br><em>Character & Fantasy Art</em></h1>
+      <p>A curated collection of character illustrations, rendered with care. Scroll through the gallery below, then reach out to start your own commission.</p>
+      <div class="hero-ctas">
+        <a href="#contact" class="btn-primary">Commission me</a>
+        <a href="#portfolio" class="btn-secondary">View portfolio</a>
+      </div>
+    </div>
+    <div class="scroll-cue">
+      <span>Scroll to explore</span>
+      <div class="line"></div>
+    </div>
+  </header>
+
+  <section class="collection" id="portfolio">
+    <div class="section-head">
+      <div class="reveal">
+        <p class="eyebrow">Portfolio</p>
+        <h2>Selected work.</h2>
+      </div>
+      <p class="hint reveal">Hover to pause a column — click any piece to view full size</p>
+    </div>
+    <div class="gallery-wall" id="galleryWall"></div>
+  </section>
+
+  <section class="info-grid" id="commissions">
+    <div class="info-block reveal">
+      <p class="eyebrow">Commissions</p>
+      <h3>Custom character art, start to finish.</h3>
+      <p>From clean lineart to a fully rendered scene, every piece is built around your character, your reference, and your vision. Sketch approval, one round of revisions, and a high-resolution final file are included on every commission.</p>
+      <ul class="commission-list">
+        <li><span>Bust / headshot</span><small>Clean, focused portrait work</small></li>
+        <li><span>Half or full body</span><small>Character-focused illustration</small></li>
+        <li><span>Full scene</span><small>Background, lighting, atmosphere</small></li>
+      </ul>
+    </div>
+    <div class="info-block reveal" id="contact">
+      <p class="eyebrow">Contact</p>
+      <h3>Let's start your piece.</h3>
+      <p>Slots are limited and filled in the order requests come in. Send a message with your idea, references, and any deadline — pricing and turnaround are quoted per piece.</p>
+      <div class="contact-cards">
+        <a class="contact-card" href="https://x.com/ME_Mustafa_Arts" target="_blank" rel="noopener">
+          <span class="contact-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M18.9 2H22l-7.6 8.7L23.3 22h-6.9l-5.4-6.6L4.8 22H1.6l8.1-9.3L1 2h7l4.9 6.1L18.9 2Zm-1.2 18h1.9L7.4 3.9H5.4L17.7 20Z"/></svg>
+          </span>
+          <span class="contact-text">
+            <span class="contact-label">X (Twitter)</span>
+            <span class="contact-handle">@ME_Mustafa_Arts</span>
+          </span>
+        </a>
+        <button class="contact-card" id="discordCard" type="button" data-handle="@shaderider">
+          <span class="contact-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M20.3 5.4A17.5 17.5 0 0 0 15.9 4c-.2.4-.5.9-.6 1.3a16 16 0 0 0-4.6 0A9 9 0 0 0 10 4a17.6 17.6 0 0 0-4.4 1.4C2.9 9.2 2.2 12.9 2.5 16.5a17.7 17.7 0 0 0 5.4 2.7c.4-.6.8-1.2 1.1-1.9-.6-.2-1.2-.5-1.8-.9l.4-.3a12.6 12.6 0 0 0 10.8 0l.4.3c-.6.4-1.2.7-1.8.9.3.7.7 1.3 1.1 1.9a17.6 17.6 0 0 0 5.4-2.7c.4-4.2-.7-7.8-3.2-11.1ZM9.7 14.3c-.9 0-1.6-.8-1.6-1.8s.7-1.8 1.6-1.8 1.7.8 1.6 1.8c0 1-.7 1.8-1.6 1.8Zm5 0c-.9 0-1.6-.8-1.6-1.8s.7-1.8 1.6-1.8 1.6.8 1.6 1.8-.7 1.8-1.6 1.8Z"/></svg>
+          </span>
+          <span class="contact-text">
+            <span class="contact-label">Discord</span>
+            <span class="contact-handle">@shaderider</span>
+          </span>
+          <span class="copy-hint" id="copyHint">Copy</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>© 2026 Mustafa. All artwork reserved.</span>
+    <span>Open for commissions — X <a href="https://x.com/ME_Mustafa_Arts" target="_blank" rel="noopener">@ME_Mustafa_Arts</a> · Discord @shaderider</span>
+  </footer>
+
+    <div class="lightbox" id="lightbox" aria-hidden="true">
+    <div class="lightbox-frame">
+      <button class="lightbox-close" id="lbClose" aria-label="Close">✕</button>
+      <button class="lightbox-nav prev" id="lbPrev" aria-label="Previous work">‹</button>
+      <button class="lightbox-nav next" id="lbNext" aria-label="Next work">›</button>
+      <img id="lbImg" src="" alt="">
+      <div class="lightbox-fallback" id="lbFallback"></div>
+      <div class="lightbox-caption">
+        <span class="plaque-num" id="lbNum"></span>
+        <span class="plaque-title" id="lbTitle" style="font-size:1.15rem;"></span>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const artworks = [
+    { file: "Draco.png", title: "Draco" },
+    { file: "Scathach.png", title: "Scathach" },
+    { file: "Eden.png", title: "Eden" },
+    { file: "EcchanwCastoria.png", title: "Ecchan, with Castoria" },
+    { file: "Luciacat.png", title: "Lucia, with Cat" },
+    { file: "Emilia3.png", title: "Emilia, Study III" },
+    { file: "p1.png", title: "Piece I" },
+    { file: "Page 11.png", title: "Page Eleven" },
+    { file: "Yato.png", title: "Yato" },
+    { file: "AcceleratorBlackWings.png", title: "Accelerator — Black Wings" },
+    { file: "AcceleratorWhiteWings.png", title: "Accelerator — White Wings" },
+    { file: "frenbdaycard.png", title: "Birthday, for a Friend" },
+    { file: "OldCover2.png", title: "Old Cover, No. II" },
+    { file: "Shiki Ryougi.png", title: "Shiki Ryougi" },
+    { file: "striker1.png", title: "Striker I" },
+    { file: "Vergil.png", title: "Vergil" }
+  ];
+
+  function fallbackGradient(i){
+    const h1 = (i * 37) % 360, h2 = (i * 37 + 45) % 360;
+    return `linear-gradient(150deg, hsl(${h1} 22% 13%), hsl(${h2} 16% 8%))`;
+  }
+
+  function tileTemplate(i){
+    const a = artworks[i];
+    const num = String(i + 1).padStart(2, "0");
+    const src = encodeURI(a.file);
+    return `<div class="tile" data-idx="${i}" tabindex="0" role="button" aria-label="View ${a.title}">
+      <img src="${src}" alt="${a.title}" loading="lazy" onerror="handleImgError(this)">
+      <div class="tile-fallback" style="background:${fallbackGradient(i)}"><span class="fallback-label">${a.title}</span></div>
+      <div class="tile-plaque"><span class="plaque-num">No. ${num}</span><span class="plaque-title">${a.title}</span></div>
+    </div>`;
+  }
+
+  function handleImgError(img){
+    img.closest(".tile").classList.add("is-fallback");
+  }
+  window.handleImgError = handleImgError;
+
+  const wall = document.getElementById("galleryWall");
+  const durations = [70, 56, 64, 50];
+  const colCount = 4;
+  for (let c = 0; c < colCount; c++){
+    const indices = [];
+    for (let i = c; i < artworks.length; i += colCount) indices.push(i);
+    const col = document.createElement("div");
+    col.className = `gallery-column col-${c + 1}${c % 2 === 1 ? " reverse" : ""}`;
+    col.style.setProperty("--dur", `${durations[c]}s`);
+    const html = indices.map(tileTemplate).join("") + indices.map(tileTemplate).join("");
+    col.innerHTML = html;
+    wall.appendChild(col);
+  }
+
+  const lightbox = document.getElementById("lightbox");
+  const lbImg = document.getElementById("lbImg");
+  const lbFallback = document.getElementById("lbFallback");
+  const lbNum = document.getElementById("lbNum");
+  const lbTitle = document.getElementById("lbTitle");
+  let currentIndex = 0;
+
+  function renderLightbox(){
+    const a = artworks[currentIndex];
+    const num = String(currentIndex + 1).padStart(2, "0");
+    lbImg.src = encodeURI(a.file);
+    lbImg.alt = a.title;
+    lbImg.style.display = "block";
+    lbFallback.style.display = "none";
+    lbFallback.style.background = fallbackGradient(currentIndex);
+    lbFallback.textContent = a.title;
+    lbNum.textContent = `No. ${num}`;
+    lbTitle.textContent = a.title;
+  }
+  lbImg.addEventListener("error", () => {
+    lbImg.style.display = "none";
+    lbFallback.style.display = "flex";
+  });
+
+  function openLightbox(i){
+    currentIndex = i;
+    renderLightbox();
+    lightbox.classList.add("open");
+    lightbox.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  }
+  function closeLightbox(){
+    lightbox.classList.remove("open");
+    lightbox.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+  }
+  function step(n){
+    currentIndex = (currentIndex + n + artworks.length) % artworks.length;
+    renderLightbox();
+  }
+
+  wall.addEventListener("click", (e) => {
+    const tile = e.target.closest(".tile");
+    if (tile) openLightbox(parseInt(tile.dataset.idx, 10));
+  });
+  wall.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const tile = e.target.closest(".tile");
+    if (tile){ e.preventDefault(); openLightbox(parseInt(tile.dataset.idx, 10)); }
+  });
+
+  document.getElementById("lbClose").addEventListener("click", closeLightbox);
+  document.getElementById("lbPrev").addEventListener("click", () => step(-1));
+  document.getElementById("lbNext").addEventListener("click", () => step(1));
+  lightbox.addEventListener("click", (e) => { if (e.target === lightbox) closeLightbox(); });
+  document.addEventListener("keydown", (e) => {
+    if (!lightbox.classList.contains("open")) return;
+    if (e.key === "Escape") closeLightbox();
+    if (e.key === "ArrowLeft") step(-1);
+    if (e.key === "ArrowRight") step(1);
+  });
+
+  const glow = document.getElementById("cursorGlow");
+  if (window.matchMedia("(hover: hover)").matches){
+    let raf = null, mx = 0, my = 0;
+    document.addEventListener("mousemove", (e) => {
+      mx = e.clientX; my = e.clientY;
+      glow.style.opacity = "1";
+      if (!raf){
+        raf = requestAnimationFrame(() => {
+          glow.style.left = mx + "px";
+          glow.style.top = my + "px";
+          raf = null;
+        });
+      }
+    });
+    document.addEventListener("mouseleave", () => { glow.style.opacity = "0"; });
+  }
+
+  const discordCard = document.getElementById("discordCard");
+  const copyHint = document.getElementById("copyHint");
+  if (discordCard){
+    discordCard.addEventListener("click", async () => {
+      const handle = discordCard.dataset.handle;
+      try{
+        await navigator.clipboard.writeText(handle);
+      }catch(err){ }
+      discordCard.classList.add("copied");
+      copyHint.textContent = "Copied";
+      setTimeout(() => {
+        discordCard.classList.remove("copied");
+        copyHint.textContent = "Copy";
+      }, 1800);
+    });
+  }
+
+  const revealEls = document.querySelectorAll(".reveal");
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) entry.target.classList.add("visible");
+    });
+  }, { threshold: 0.15 });
+  revealEls.forEach((el) => io.observe(el));
+</script>
+</body>
+</html>
